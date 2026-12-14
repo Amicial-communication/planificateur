@@ -1,0 +1,856 @@
+<title>Planificateur de contenu</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=Poppins:wght@300;400&family=PT+Serif:ital@0;1&display=swap">
+<style>
+/* Layout : bandeau blanc de marque (logo toujours sur blanc) + bande Oregon blue des onglets ; vue de travail ; tiroir latéral d'édition. Charte Amicial 2024 : Oregon blue, Atomic tangerine, Light blue, Bone, Fern green ; titres Open Sans Bold, sous-titres légers (Poppins à la place de Cooper Hewitt), texte PT Serif, chiffres Open Sans ExtraBold. */
+:root{
+  --band:#ffffff; --band-fg:#3e5a7f; --oregon:#3e5a7f; --oregon-deep:#33496a; --bone-fix:#e3dbc8; --tangerine-fix:#f29559;
+  --f-sub:"Poppins","Open Sans",system-ui,sans-serif;
+  --bg:#f6f8f9; --surface:#ffffff; --surface-2:#eef3f5; --line:#d9e2e7; --fg:#1f2d3d; --muted:#5d6f80;
+  --brand:#3e5a7f; --brand-fg:#ffffff; --tangerine:#c96a2c; --tangerine-soft:#fbe6d7; --sky:#c7e0e4; --bone:#e3dbc8; --fern:#568259;
+  --ok:#3f7a45; --ok-soft:#e1efe2; --warn:#a66100; --warn-soft:#fbecd2; --bad:#b23a3a; --bad-soft:#f8dede; --info-soft:#e2ebf5;
+  --c-amicial:#3e5a7f; --c-insta:#d46a2a; --c-fb:#568259; --c-li:#2f7c94; --c-site:#8a7448; --c-tiktok:#7a4f8a;
+  --f-head:"Open Sans",system-ui,sans-serif; --f-ui:"Open Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --f-read:"PT Serif",Georgia,serif;
+  --r:8px; --shadow:0 10px 30px rgba(20,35,55,.16);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121a23; --surface:#1a2430; --surface-2:#223040; --line:#2f3f51; --fg:#e6edf3; --muted:#9fb0c1;
+  --brand:#8fb3dd; --brand-fg:#0f1822; --tangerine:#f29559; --tangerine-soft:#3d2a1c; --sky:#2d4a55; --bone:#4a4436; --fern:#86b889;
+  --ok:#86c98c; --ok-soft:#1f3423; --warn:#f0b35a; --warn-soft:#3a2d17; --bad:#f08a8a; --bad-soft:#3f2323; --info-soft:#22344a;
+  --c-amicial:#8fb3dd; --c-insta:#f29559; --c-fb:#86b889; --c-li:#6fc0d6; --c-site:#cdb27a; --c-tiktok:#c39ad3;
+  --shadow:0 10px 30px rgba(0,0,0,.5); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121a23; --surface:#1a2430; --surface-2:#223040; --line:#2f3f51; --fg:#e6edf3; --muted:#9fb0c1;
+  --brand:#8fb3dd; --brand-fg:#0f1822; --tangerine:#f29559; --tangerine-soft:#3d2a1c; --sky:#2d4a55; --bone:#4a4436; --fern:#86b889;
+  --ok:#86c98c; --ok-soft:#1f3423; --warn:#f0b35a; --warn-soft:#3a2d17; --bad:#f08a8a; --bad-soft:#3f2323; --info-soft:#22344a;
+  --c-amicial:#8fb3dd; --c-insta:#f29559; --c-fb:#86b889; --c-li:#6fc0d6; --c-site:#cdb27a; --c-tiktok:#c39ad3;
+  --shadow:0 10px 30px rgba(0,0,0,.5); color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-ui);font-size:14px;line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--tangerine);outline-offset:2px}
+.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));max-width:1400px;margin:0 auto}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20}
+.band-brand{background:var(--band);color:var(--band-fg)}
+.topin{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-block:10px;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.brand img{height:34px;width:auto;display:block}
+.brand .sep{width:1px;align-self:stretch;background:#c9d3de}
+.brand .svc{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.brand .svc b{font-family:var(--f-head);font-weight:700;font-size:15px;color:var(--oregon);white-space:nowrap}
+.brand .svc span{font-family:var(--f-sub);font-weight:300;font-size:12.5px;color:#5d6f80;white-space:nowrap}
+.band-nav{background:var(--oregon);color:#fff}
+.navin{display:flex;align-items:center;gap:10px}
+nav.tabs{display:flex;gap:2px;overflow-x:auto;flex:1;min-width:0}
+nav.tabs button{background:none;border:0;padding:11px 14px 9px;cursor:pointer;color:#dfe8f1;font-weight:600;white-space:nowrap;display:flex;gap:6px;align-items:center;border-bottom:3px solid transparent}
+nav.tabs button:hover{color:#fff}
+nav.tabs button[aria-current="true"]{color:#fff;border-bottom-color:var(--tangerine-fix)}
+.badge{background:var(--tangerine-fix);color:#2a1a0e;border-radius:999px;font-size:11px;padding:0 6px;font-weight:800;line-height:18px;min-width:18px;text-align:center}
+.who{display:flex;align-items:center;gap:6px;color:#5d6f80;font-size:13px}
+.who select{background:#f1f5f8;color:#1f2d3d;border:1px solid #d9e2e7;border-radius:6px;padding:5px 6px;color-scheme:light}
+.band-brand .btn{background:#fff;color:#3e5a7f;border-color:#c9d3de}
+.band-brand .btn.ghost{border-color:transparent}
+.band-brand .btn.accent{background:var(--tangerine-fix);border-color:var(--tangerine-fix);color:#2a1a0e}
+.hero{position:relative;overflow:hidden;background:var(--oregon);color:#fff;border-radius:var(--r);padding:22px 22px 20px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.hero .ring{position:absolute;right:-40px;top:-70px;width:250px;height:250px;opacity:.9;pointer-events:none}
+.hero>*:not(.ring){position:relative}
+.hero .eyebrow{color:var(--bone-fix)}
+.hero h1{font-size:26px;text-transform:uppercase;letter-spacing:.01em}
+.hero p{margin:6px 0 0;font-family:var(--f-read);max-width:60ch;color:#e8eef5;font-size:15px}
+.hero .callout{background:#fff;color:#1f2d3d;border:0}
+.hero .callout .eyebrow{color:#5d6f80}
+.hero .callout.warn{box-shadow:inset 4px 0 0 var(--tangerine-fix)}
+.hero .callout.ok{box-shadow:inset 4px 0 0 #568259}
+.hero .callout .btn{background:#fff;color:#3e5a7f;border-color:#c9d3de}
+.page-title{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px;padding-bottom:12px;border-bottom:3px solid var(--sky)}
+.page-title h1{text-transform:uppercase;color:var(--brand)}
+.page-title p{margin:4px 0 0;font-family:var(--f-sub);font-weight:300;color:var(--muted);max-width:70ch}
+footer.foot{border-top:1px solid var(--line);color:var(--muted);font-size:12.5px}
+footer.foot .wrap{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-block:14px}
+footer.foot b{color:var(--brand)}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:7px 12px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--brand);color:var(--brand-fg);border-color:var(--brand)}
+.btn.accent{background:var(--tangerine);color:#fff;border-color:var(--tangerine)}
+:root[data-theme="dark"] .btn.accent{color:#1a1208}
+.btn.ghost{border-color:transparent;background:none}
+.btn.danger{color:var(--bad)}
+.btn.sm{padding:4px 9px;font-size:12.5px}
+main{padding-block:18px 60px}
+h1,h2,h3{font-family:var(--f-head);font-weight:700;margin:0;text-wrap:balance}
+h1{font-size:22px} h2{font-size:15.5px;color:var(--brand)} h3{font-size:14px}
+.panel>header .sub{font-family:var(--f-sub);font-weight:300}
+/* import */
+.drop{border:2px dashed var(--line);border-radius:var(--r);padding:16px;text-align:center;background:var(--surface-2);display:flex;flex-direction:column;gap:8px;align-items:center}
+.drop.over{border-color:var(--tangerine)}
+.imp-table{max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:6px}
+.imp-table table{min-width:760px}
+.imp-table td,.imp-table th{padding:6px 8px;font-size:12.5px}
+.modal .panel.wide{width:min(980px,100%)}
+.sub{color:var(--muted);font-size:13px}
+.eyebrow{text-transform:uppercase;letter-spacing:.06em;font-size:11px;font-weight:700;color:var(--muted)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;gap:16px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;min-width:0}
+.panel>header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.empty{color:var(--muted);font-style:italic;font-family:var(--f-read);padding:6px 0}
+/* item rows */
+.items{display:flex;flex-direction:column;gap:6px}
+.it{display:grid;grid-template-columns:4px 1fr auto;gap:10px;align-items:center;padding:8px 10px 8px 0;border:1px solid var(--line);border-radius:6px;background:var(--surface);cursor:pointer;text-align:left;width:100%}
+.it:hover{border-color:var(--muted)}
+.it .bar{align-self:stretch;border-radius:6px 0 0 6px}
+.it .t{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it .m{color:var(--muted);font-size:12px;display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:1px 8px;font-size:11.5px;font-weight:600;white-space:nowrap;border:1px solid transparent}
+.chip.ok{background:var(--ok-soft);color:var(--ok)} .chip.warn{background:var(--warn-soft);color:var(--warn)} .chip.bad{background:var(--bad-soft);color:var(--bad)} .chip.info{background:var(--info-soft);color:var(--brand)} .chip.neutral{background:var(--surface-2);color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+/* focus layout */
+.focus-grid{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.hero-review{border-color:var(--tangerine);background:linear-gradient(0deg,var(--surface),var(--surface)) padding-box}
+.hero-review>header h2{color:var(--tangerine)}
+.callout{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 14px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface)}
+.callout.warn{background:var(--warn-soft);border-color:transparent}
+.callout.bad{background:var(--bad-soft);border-color:transparent}
+.callout.ok{background:var(--ok-soft);border-color:transparent}
+.greet{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.greet p{margin:4px 0 0;font-family:var(--f-read);color:var(--muted);max-width:65ch}
+/* kanban */
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.filters select,.filters input[type=search]{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 8px;max-width:100%}
+.filters label.tg{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:13px}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,1fr);gap:10px;overflow-x:auto;padding-bottom:10px}
+.col{background:var(--surface-2);border-radius:var(--r);padding:8px;min-height:200px;display:flex;flex-direction:column;gap:6px}
+.col.over{outline:2px dashed var(--tangerine)}
+.col>h3{display:flex;justify-content:space-between;align-items:center;padding:2px 4px 6px;font-size:13px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 9px;cursor:grab;display:flex;flex-direction:column;gap:5px;text-align:left}
+.card:hover{border-color:var(--muted)}
+.card .t{font-weight:600;font-size:13px;line-height:1.3}
+.card .m{display:flex;gap:5px;flex-wrap:wrap;align-items:center;font-size:11.5px;color:var(--muted)}
+.card.blocked{border-left:3px solid var(--bad)}
+.av{width:20px;height:20px;border-radius:50%;background:var(--sky);color:var(--fg);font-size:10.5px;font-weight:700;display:inline-grid;place-items:center;flex:none}
+/* calendar */
+.cal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.calwrap{overflow-x:auto}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(110px,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line);min-width:770px}
+.cal .dh{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:6px 8px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--surface-2);font-weight:700}
+.cal .day{min-height:108px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px;background:var(--surface);display:flex;flex-direction:column;gap:3px}
+.cal .day.out{background:var(--surface-2);opacity:.6}
+.cal .day.today{box-shadow:inset 0 0 0 2px var(--tangerine)}
+.cal .dn{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;padding:0 2px}
+.cal .ev{font-size:11.5px;border-radius:4px;padding:2px 5px;cursor:pointer;border:0;text-align:left;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%}
+:root[data-theme="dark"] .cal .ev{color:#10161d}
+.cal .ev.done{opacity:.55;text-decoration:line-through}
+.cal .ev.ech{background:transparent!important;color:var(--muted);border:1px dashed var(--line)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;gap:5px;align-items:center}
+/* table */
+.tablewrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+table{border-collapse:collapse;width:100%;min-width:860px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);cursor:pointer;user-select:none;background:var(--surface-2);position:sticky;top:0}
+td{font-variant-numeric:tabular-nums}
+tr.click{cursor:pointer} tr.click:hover td{background:var(--surface-2)}
+/* dashboard */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:16px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:flex;flex-direction:column;gap:2px;text-align:left;cursor:default}
+.kpi b{font-family:var(--f-ui);font-weight:800;font-size:28px;font-variant-numeric:tabular-nums;line-height:1.1}
+.kpi.bad b{color:var(--bad)} .kpi.warn b{color:var(--warn)} .kpi.ok b{color:var(--ok)}
+.kpi small{color:var(--muted)}
+.dash{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+.hbar{display:grid;grid-template-columns:minmax(90px,140px) 1fr 40px;gap:8px;align-items:center;font-size:12.5px;margin:5px 0}
+.hbar .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hbar .trk{height:14px;background:var(--surface-2);border-radius:3px;display:flex;overflow:hidden}
+.hbar .trk span{height:100%}
+.hbar .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.cols{display:flex;align-items:flex-end;gap:6px;height:180px;padding-top:16px;border-bottom:1px solid var(--line);position:relative}
+.cols .c{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:100%;min-width:0}
+.cols .stack{width:100%;max-width:34px;display:flex;flex-direction:column-reverse;border-radius:3px 3px 0 0;overflow:hidden}
+.cols .n{font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
+.cols-x{display:flex;gap:6px}
+.cols-x span{flex:1;text-align:center;font-size:10.5px;color:var(--muted);min-width:0;overflow:hidden}
+.cols .c.now .stack{outline:2px solid var(--tangerine);outline-offset:2px}
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(10,20,30,.35);z-index:40}
+aside.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:var(--surface);z-index:50;box-shadow:var(--shadow);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);padding-right:env(safe-area-inset-right,0px)}
+.dr-head{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.dr-body{padding:16px 18px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:14px}
+.dr-foot{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.flow{display:flex;gap:6px;flex-wrap:wrap}
+.steps{display:flex;gap:3px;margin:2px 0 4px}
+.steps i{flex:1;height:4px;border-radius:2px;background:var(--surface-2)}
+.steps i.on{background:var(--brand)}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.form .full{grid-column:1/-1}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:600;min-width:0}
+.form input,.form select,.form textarea{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 9px;color:var(--fg);font-weight:400;font-size:14px;width:100%;min-width:0}
+.form textarea{min-height:72px;resize:vertical;font-family:var(--f-read)}
+.hint{font-weight:400;color:var(--muted);font-size:11.5px}
+details.more summary{cursor:pointer;color:var(--muted);font-weight:600;font-size:13px;padding:4px 0}
+.thread{display:flex;flex-direction:column;gap:8px}
+.msg{background:var(--surface-2);border-radius:8px;padding:8px 10px}
+.msg .h{font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.msg p{margin:3px 0 0;font-family:var(--f-read);white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.sys{background:none;border:1px dashed var(--line)}
+.box{border-radius:8px;padding:10px 12px}
+.box.bad{background:var(--bad-soft)} .box.warn{background:var(--warn-soft)} .box.info{background:var(--info-soft)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:999px;z-index:60;font-weight:600;box-shadow:var(--shadow)}
+.modal{position:fixed;inset:0;display:grid;place-items:center;z-index:55;padding:16px}
+.modal .panel{width:min(520px,100%);max-height:90vh;overflow:auto;box-shadow:var(--shadow)}
+.loading{padding:40px 0;color:var(--muted);font-family:var(--f-read)}
+@media (max-width:640px){.form{grid-template-columns:1fr} .who span{display:none} h1{font-size:19px}}
+@media (prefers-reduced-motion:no-preference){aside.drawer{animation:slide .18s ease-out}@keyframes slide{from{transform:translateX(24px);opacity:.6}}}
+</style>
+
+<header class="top">
+ <div class="band-brand"><div class="wrap topin">
+  <div class="brand"><img src="__LOGO__" alt="Amicial" width="141" height="34"><span class="sep" aria-hidden="true"></span><span class="svc"><b>Planificateur de contenu</b><span>Service communication</span></span></div>
+  <div class="row">
+    <label class="who" for="whoSel"><span>Je suis</span><select id="whoSel"></select></label>
+    <button class="btn ghost sm" id="btnSettings">Réglages</button>
+    <button class="btn sm" id="btnImport">Importer</button>
+    <button class="btn accent" id="btnNew">+ Nouveau</button>
+  </div>
+ </div></div>
+ <div class="band-nav"><div class="wrap navin"><nav class="tabs" id="tabs" aria-label="Vues"></nav></div></div>
+</header>
+<main class="wrap" id="view"><div class="loading">Chargement du planning…</div></main>
+<footer class="foot"><div class="wrap"><span><b>Service communication</b> · Amicial, votre partenaire autonomie</span><span>Outil interne de suivi de la production de contenus</span></div></footer>
+<div id="layer"></div>
+
+<script>
+(()=>{
+/* ---------- constantes ---------- */
+/* forme de la goutte du logomark, en anneau Bone, comme dans la charte */
+const RING=`<svg class="ring" viewBox="0 0 200 200" aria-hidden="true"><path d="M100 22 L146 66 A66 66 0 1 1 54 66 Z" fill="none" stroke="var(--bone-fix)" stroke-width="30" stroke-linejoin="round"/></svg>`;
+const STATUTS=[
+ {k:'idee',l:'Idée'},{k:'a_produire',l:'À produire'},{k:'en_production',l:'En production'},
+ {k:'a_relire',l:'À relire'},{k:'a_corriger',l:'À corriger'},{k:'pret',l:'Prêt / programmé'},
+ {k:'publie',l:'Publié'},{k:'abandonne',l:'Abandonné'}];
+const SL=Object.fromEntries(STATUTS.map(s=>[s.k,s.l]));
+const ACTIFS=['a_produire','en_production','a_relire','a_corriger','pret'];
+const FLOW=['idee','a_produire','en_production','a_relire','pret','publie'];
+const FORMATS=['Post','Carrousel','Reel','Story','Vidéo','Infographie','Article','Interview','Podcast','Quizz','Webinaire','Live','Guide/Livre blanc'];
+const CANAUX=['Amicial & Moi','Instagram','Facebook','Linkedin','Site internet','TikTok'];
+const THEMES=['Bien-Être au travail','Astuces du métier','Votre espace RH','Focus Qualité',"Actu de l'association",'Ludique','Evénement','Emploi','Témoignage'];
+const OBJECTIFS=['Information','Education','Inspiration','Formation','Interaction','Promotion','Action','Divers'];
+const MOTIFS=['Attente info terrain / agence','Attente visuel / photo / tournage','Attente validation direction','Attente prestataire','Attente témoin / interview','Autre'];
+const CANAL_VAR={'Amicial & Moi':'--c-amicial','Instagram':'--c-insta','Facebook':'--c-fb','Linkedin':'--c-li','Site internet':'--c-site','TikTok':'--c-tiktok'};
+const ST_COLOR={idee:'--muted',a_produire:'--sky',en_production:'--brand',a_relire:'--tangerine',a_corriger:'--bad',pret:'--fern',publie:'--ok',abandonne:'--line'};
+const DEF_CFG={equipe:[{k:'bertrand',nom:'Bertrand',role:'Responsable com',actif:true},{k:'lola',nom:'Lola',role:'Alternante',actif:true},{k:'maeva',nom:'Maëva',role:'Ancienne alternante',actif:false}],
+ delais:{'Post':3,'Story':2,'Carrousel':5,'Infographie':5,'Reel':7,'Vidéo':10,'Article':7,'Interview':10,'Podcast':14,'Quizz':5,'Webinaire':21,'Live':7,'Guide/Livre blanc':21},
+ slaRelecture:2, dernierPoint:'', frequencePoint:7};
+
+/* ---------- état ---------- */
+let db=null, items=[], cfg=structuredClone(DEF_CFG), cfgExists=false, loaded=false, dbOk=true;
+const ls={get(k,d){try{const v=localStorage.getItem('planif.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('planif.'+k,JSON.stringify(v))}catch(e){}}};
+let me=ls.get('me','');
+let tab=ls.get('tab','focus');
+if(['focus','kanban','calendrier','liste','pilotage'].includes((location.hash||'').slice(1))) tab=location.hash.slice(1);
+let calMonth=null;
+let flt=Object.assign({q:'',resp:'',canal:'',statut:'',format:'',sommeil:false,archives:false},ls.get('flt',{}));
+let sort=ls.get('sort',{k:'datePub',d:-1});
+let dashPeriod=ls.get('dashp','3m');
+
+/* ---------- utilitaires ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const TODAY=iso(new Date());
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+const diffDays=(a,b)=>Math.round((parse(a)-parse(b))/864e5);
+const MOIS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+const MOISL=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const JOURS=['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
+const fd=s=>{if(!s)return '—';const d=parse(s);return JOURS[d.getDay()]+' '+d.getDate()+' '+MOIS[d.getMonth()]+(d.getFullYear()!==new Date().getFullYear()?' '+d.getFullYear():'')};
+const rel=s=>{if(!s)return '';const n=diffDays(s,TODAY);if(n===0)return "aujourd'hui";if(n===1)return 'demain';if(n===-1)return 'hier';return n>0?'dans '+n+' j':'il y a '+(-n)+' j'};
+const ageDays=ts=>ts?Math.max(0,Math.floor((Date.now()-Date.parse(ts))/864e5)):0;
+const nowTs=()=>new Date().toISOString();
+const member=k=>cfg.equipe.find(m=>m.k===k);
+const nom=k=>k?(member(k)?.nom||k):'—';
+const initials=k=>{const n=nom(k);return n==='—'?'?':n.slice(0,2)};
+const cvar=v=>`var(${v})`;
+const canalColor=c=>cvar(CANAL_VAR[c]||'--muted');
+function toast(t){const el=document.createElement('div');el.className='toast';el.textContent=t;document.body.appendChild(el);setTimeout(()=>el.remove(),2400)}
+
+/* ---------- logique métier ---------- */
+const isOpen=i=>!['publie','abandonne'].includes(i.statut);
+const leadFor=f=>cfg.delais[f]??5;
+function lateProd(i){return ['a_produire','en_production','a_corriger'].includes(i.statut)&&i.echeance&&i.echeance<TODAY}
+function latePub(i){return isOpen(i)&&i.statut!=='idee'&&i.datePub&&i.datePub<TODAY}
+function waitAge(i){return i.statut==='a_relire'?ageDays(i.statutDepuis):0}
+function reviewLevel(i){const a=waitAge(i);return a>=cfg.slaRelecture+1?'bad':a>=cfg.slaRelecture?'warn':'ok'}
+function sommeil(i){return !!i.triage&&isOpen(i)}
+function health(i){
+  if(i.bloque) return {c:'bad',t:'Bloqué'};
+  if(i.statut==='a_relire'){const a=waitAge(i);return {c:reviewLevel(i),t:a?('attend un retour depuis '+a+' j'):'attend un retour'}}
+  if(latePub(i)) return {c:'bad',t:'date de publication dépassée'};
+  if(lateProd(i)) return {c:'warn',t:'échéance de prod. dépassée'};
+  if(i.statut==='a_corriger') return {c:'warn',t:'corrections demandées'};
+  return null;
+}
+function lastComment(i){const c=(i.commentaires||[]).filter(x=>x.by!=='migration');return c[c.length-1]}
+
+/* ---------- données ---------- */
+async function boot(){
+  renderTabs(); fillWho();
+  try{ db = window.claude ? await window.claude.use('db') : null }catch(e){ db=null }
+  if(!db){ dbOk=false; loaded=true; render(); return }
+  db.doc('config/main').onSnapshot(s=>{ if(s.exists){cfgExists=true; cfg=Object.assign(structuredClone(DEF_CFG),s.data()); fillWho(); if(loaded) render()} },()=>{});
+  db.collection('contenus').onSnapshot(s=>{ items=s.docs.map(d=>Object.assign({id:d.id},d.data())); loaded=true; render(); if(openId) refreshDrawer() },e=>{dbOk=false;loaded=true;render()});
+  try{ const u=await window.claude.use('user'); if(u&&!me){ const v=await u.me(); const first=(v.name||'').split(/\s+/)[0].toLowerCase(); const m=cfg.equipe.find(x=>x.nom.toLowerCase()===first||x.k===first); if(m){me=m.k;ls.set('me',me);fillWho();render()} } }catch(e){}
+}
+async function save(id,patch){
+  if(!db){toast("Enregistrement impossible : base indisponible");return false}
+  patch.majLe=nowTs(); patch.majPar=me||'';
+  try{ await db.doc('contenus/'+id).update(patch); return true }catch(e){ toast("Échec de l'enregistrement : "+(e.message||e.code||'erreur')); return false }
+}
+async function createItem(data){
+  const id='n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const ts=nowTs();
+  const doc=Object.assign({titre:'',datePub:'',echeance:'',format:'',canal:'',description:'',theme:'',objectif:'',seo:'',cta:'',notif:'',statut:'idee',responsable:me||'',relecteur:'bertrand',lien:'',bloque:false,motif:'',motifDetail:'',serie:'',triage:false,priorite:'normale'},data,{statutDepuis:ts,creeLe:ts,majLe:ts,creePar:me||'',historique:[{s:data.statut||'idee',at:ts,by:me||''}],commentaires:[]});
+  try{ await db.doc('contenus/'+id).set(doc); return id }catch(e){ toast("Création impossible : "+(e.message||e.code||'erreur')); return null }
+}
+async function setStatut(i,s,comment){
+  const ts=nowTs();
+  const patch={statut:s,statutDepuis:ts,historique:[...(i.historique||[]),{s,at:ts,by:me||''}]};
+  if(['publie','abandonne'].includes(s)||ACTIFS.includes(s)) patch.triage=false;
+  if(s==='publie'||s==='abandonne') patch.bloque=false;
+  if(comment) patch.commentaires=[...(i.commentaires||[]),{by:me||'',at:ts,txt:comment,type:s}];
+  const ok=await save(i.id,patch); if(ok) toast(SL[s]);
+}
+async function saveCfg(patch){
+  cfg=Object.assign(cfg,patch);
+  if(!db) return;
+  try{ if(cfgExists) await db.doc('config/main').update(patch); else { await db.doc('config/main').set(cfg); cfgExists=true } }catch(e){ toast('Réglages non enregistrés : '+(e.message||e.code)) }
+}
+
+/* ---------- en-tête ---------- */
+const TABS=[{k:'focus',l:'Mon focus'},{k:'kanban',l:'Kanban'},{k:'calendrier',l:'Calendrier'},{k:'liste',l:'Liste'},{k:'pilotage',l:'Pilotage'}];
+function renderTabs(){
+  const pending=items.filter(i=>i.statut==='a_relire'&&i.relecteur===me&&!sommeil(i)).length
+    + items.filter(i=>i.statut==='a_corriger'&&i.responsable===me).length;
+  $('#tabs').innerHTML=TABS.map(t=>`<button data-tab="${t.k}" aria-current="${t.k===tab}">${t.l}${t.k==='focus'&&pending?`<span class="badge" title="Actions qui t'attendent">${pending}</span>`:''}</button>`).join('');
+}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(!b)return;tab=b.dataset.tab;ls.set('tab',tab);render();window.scrollTo(0,0)});
+function fillWho(){
+  const s=$('#whoSel');
+  s.innerHTML=`<option value="">— choisir —</option>`+cfg.equipe.filter(m=>m.actif!==false||m.k===me).map(m=>`<option value="${esc(m.k)}" ${m.k===me?'selected':''}>${esc(m.nom)}</option>`).join('');
+}
+$('#whoSel').addEventListener('change',e=>{me=e.target.value;ls.set('me',me);render()});
+$('#btnNew').addEventListener('click',()=>openDrawer(null));
+$('#btnSettings').addEventListener('click',openSettings);
+
+/* ---------- rendu ---------- */
+function render(){
+  renderTabs();
+  const v=$('#view');
+  if(!loaded){v.innerHTML='<div class="loading">Chargement du planning…</div>';return}
+  if(!dbOk){v.innerHTML=`<div class="callout bad"><div><b>La base partagée n'est pas accessible.</b><div class="sub">Ouvre la page depuis claude.ai en étant connecté, puis autorise l'accès aux données si on te le demande.</div></div></div>`;return}
+  if(!items.length){v.innerHTML=`<div class="panel"><h2>Aucun contenu pour l'instant</h2><p class="sub">Les contenus de ta liste SharePoint vont apparaître ici après l'import. Tu peux aussi créer le premier avec « + Nouveau ».</p></div>`;return}
+  ({focus:renderFocus,kanban:renderKanban,calendrier:renderCal,liste:renderList,pilotage:renderDash}[tab]||renderFocus)(v);
+}
+
+function itemRow(i,extra){
+  const h=health(i);
+  return `<button class="it" data-open="${esc(i.id)}"><span class="bar" style="background:${canalColor(i.canal)}"></span>
+   <span style="min-width:0"><div class="t">${esc(i.titre||'(sans titre)')}</div>
+   <div class="m"><span>${esc(i.canal||'canal ?')} · ${esc(i.format||'format ?')}</span><span>Publication ${i.datePub?fd(i.datePub):'non datée'}</span>${extra||''}</div></span>
+   <span class="row" style="gap:6px;justify-content:flex-end">${h?`<span class="chip ${h.c}">${esc(h.t)}</span>`:`<span class="chip neutral">${SL[i.statut]}</span>`}<span class="av" title="${esc(nom(i.responsable))}">${esc(initials(i.responsable))}</span></span></button>`;
+}
+function list(arr,emptyTxt,extra){return arr.length?`<div class="items">${arr.map(i=>itemRow(i,extra&&extra(i))).join('')}</div>`:`<div class="empty">${emptyTxt}</div>`}
+
+/* ----- Mon focus ----- */
+function renderFocus(v){
+  if(!me){v.innerHTML=`<div class="panel"><h2>Qui es-tu ?</h2><p class="sub">Choisis ton nom en haut à droite : la vue « Mon focus » affiche ce qui t'attend, toi.</p><div class="row">${cfg.equipe.filter(m=>m.actif!==false).map(m=>`<button class="btn" data-me="${esc(m.k)}">Je suis ${esc(m.nom)}</button>`).join('')}</div></div>`;
+    v.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{me=b.dataset.me;ls.set('me',me);fillWho();render()});return}
+  const live=items.filter(i=>!sommeil(i));
+  const toReview=live.filter(i=>i.statut==='a_relire'&&i.relecteur===me).sort((a,b)=>waitAge(b)-waitAge(a));
+  const toFix=live.filter(i=>i.statut==='a_corriger'&&i.responsable===me);
+  const mine=live.filter(i=>i.responsable===me&&isOpen(i));
+  const late=mine.filter(i=>(latePub(i)||lateProd(i))&&i.statut!=='a_relire');
+  const soon=live.filter(i=>isOpen(i)&&i.statut!=='idee'&&((i.datePub&&i.datePub>=TODAY&&i.datePub<=addDays(TODAY,14))||(i.echeance&&i.echeance>=TODAY&&i.echeance<=addDays(TODAY,7)))).sort((a,b)=>(a.echeance||a.datePub).localeCompare(b.echeance||b.datePub));
+  const blocked=live.filter(i=>i.bloque&&isOpen(i));
+  const waitingMine=live.filter(i=>i.statut==='a_relire'&&i.responsable===me&&i.relecteur!==me);
+  const sleepers=items.filter(sommeil);
+  const unassigned=live.filter(i=>ACTIFS.includes(i.statut)&&!i.responsable);
+  const meM=member(me); const isLead=toReview.length>0||cfg.equipe.some(m=>m.k===me&&/responsable/i.test(m.role||''));
+  // point d'équipe
+  const lastPt=cfg.dernierPoint; const ptAge=lastPt?diffDays(TODAY,lastPt):null;
+  const ptLvl=ptAge==null||ptAge>cfg.frequencePoint?'warn':'ok';
+  // charge équipe
+  const team=cfg.equipe.filter(m=>m.actif!==false);
+  const load=team.map(m=>({m,n:live.filter(i=>i.responsable===m.k&&ACTIFS.includes(i.statut)).length,wait:live.filter(i=>i.responsable===m.k&&i.statut==='a_relire').length}));
+  const reviewSummary=toReview.length?`${toReview.length} contenu${toReview.length>1?'s':''} attend${toReview.length>1?'ent':''} ton retour${toReview[0]&&waitAge(toReview[0])?', le plus ancien depuis '+waitAge(toReview[0])+' j':''}.`:'';
+  v.innerHTML=`
+  <div class="hero">${RING}<div><div class="eyebrow">${fd(TODAY)}</div><h1>Bonjour ${esc(meM?.nom||'')}</h1>
+   <p>${reviewSummary || (late.length?`${late.length} contenu${late.length>1?'s':''} en retard sur ta liste.`:'Rien ne bloque de ton côté. Regarde ce qui arrive dans les deux semaines.')}</p></div>
+   <div class="callout ${ptLvl}" style="padding:8px 12px"><div><div class="eyebrow">Point d'équipe</div><div>${ptAge==null?'Jamais noté':ptAge===0?"Fait aujourd'hui":'Dernier il y a '+ptAge+' j'}</div></div><button class="btn sm" id="ptDone">Point fait aujourd'hui</button></div>
+  </div>
+  <div class="grid focus-grid">
+   ${(toReview.length||isLead)?`<section class="panel hero-review"><header><h2>Ils attendent ton retour</h2><span class="sub">objectif : retour sous ${cfg.slaRelecture} j</span></header>
+     ${list(toReview,"Aucune relecture en attente. Bravo.",i=>`<span>de ${esc(nom(i.responsable))}</span>`)}</section>`:''}
+   ${toFix.length?`<section class="panel"><header><h2>Corrections à faire</h2><span class="sub">${toFix.length}</span></header>${list(toFix,'',i=>{const c=lastComment(i);return c?`<span>« ${esc(c.txt.slice(0,70))}${c.txt.length>70?'…':''} »</span>`:''})}</section>`:''}
+   <section class="panel"><header><h2>En retard</h2><span class="sub">${late.length}</span></header>${list(late,'Aucun retard sur tes contenus.')}</section>
+   <section class="panel"><header><h2>Dans les 14 prochains jours</h2><span class="sub">équipe</span></header>${list(soon,'Rien de programmé. Le planning des deux prochaines semaines est vide : c\'est le moment de planifier.',i=>i.echeance&&i.echeance>=TODAY?`<span>prêt pour ${rel(i.echeance)}</span>`:'')}</section>
+   ${waitingMine.length?`<section class="panel"><header><h2>En attente chez ${esc(nom(waitingMine[0].relecteur))}</h2><span class="sub">${waitingMine.length}</span></header>${list(waitingMine,'')}</section>`:''}
+   <section class="panel"><header><h2>Bloqués</h2><span class="sub">${blocked.length}</span></header>${list(blocked,'Aucun blocage déclaré.',i=>`<span>${esc(i.motif||'motif ?')}</span>`)}</section>
+   <section class="panel"><header><h2>Charge de l'équipe</h2><span class="sub">contenus actifs</span></header>
+     ${load.map(x=>`<div class="hbar"><span class="lbl">${esc(x.m.nom)}</span><span class="trk"><span style="width:${Math.min(100,x.n*8)}%;background:var(--brand)"></span></span><span class="v">${x.n}</span></div>`).join('')}
+     ${unassigned.length?`<div class="callout warn" style="margin-top:10px"><span>${unassigned.length} contenu${unassigned.length>1?'s':''} sans responsable</span><button class="btn sm" data-goto="liste-unassigned">Voir</button></div>`:''}
+   </section>
+   ${sleepers.length?`<section class="panel" style="grid-column:1/-1"><header><h2>Contenus en sommeil à arbitrer</h2><span class="sub">${sleepers.length} contenus non publiés dont la date est passée</span></header>
+     <p class="sub" style="margin-top:0">Pour chacun : reprogrammer avec une nouvelle date, marquer publié s'il est sorti, ou abandonner. Ils restent hors des indicateurs tant qu'ils ne sont pas arbitrés.</p>
+     <details><summary class="btn sm">Afficher la liste</summary><div class="items" style="margin-top:10px">${sleepers.sort((a,b)=>(b.datePub||'').localeCompare(a.datePub||'')).map(i=>`<div class="row" style="gap:6px;flex-wrap:nowrap"><div style="flex:1;min-width:0">${itemRow(i)}</div><button class="btn sm" data-q="publie" data-id="${esc(i.id)}" title="Marquer publié">Publié</button><button class="btn sm danger" data-q="abandonne" data-id="${esc(i.id)}">Abandonner</button></div>`).join('')}</div></details></section>`:''}
+  </div>`;
+  bindOpen(v);
+  $('#ptDone')?.addEventListener('click',()=>{saveCfg({dernierPoint:TODAY});render();toast("Point d'équipe noté")});
+  v.querySelectorAll('[data-q]').forEach(b=>b.onclick=e=>{e.stopPropagation();const i=items.find(x=>x.id===b.dataset.id);if(i)setStatut(i,b.dataset.q)});
+  v.querySelector('[data-goto="liste-unassigned"]')?.addEventListener('click',()=>{flt=Object.assign(flt,{resp:'__none',statut:'',sommeil:false,archives:false});tab='liste';render()});
+}
+function bindOpen(root){root.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>openDrawer(b.dataset.open)))}
+
+/* ----- filtres communs ----- */
+function filtersBar(opts){
+  const teamOpts=cfg.equipe.map(m=>`<option value="${esc(m.k)}" ${flt.resp===m.k?'selected':''}>${esc(m.nom)}</option>`).join('');
+  return `<div class="filters">
+   <input type="search" id="fq" placeholder="Rechercher un titre…" value="${esc(flt.q)}" aria-label="Rechercher">
+   <select id="fresp" aria-label="Responsable"><option value="">Tout le monde</option>${teamOpts}<option value="__none" ${flt.resp==='__none'?'selected':''}>Sans responsable</option></select>
+   <select id="fcanal" aria-label="Canal"><option value="">Tous canaux</option>${CANAUX.map(c=>`<option ${flt.canal===c?'selected':''}>${esc(c)}</option>`).join('')}</select>
+   <select id="fformat" aria-label="Format"><option value="">Tous formats</option>${FORMATS.map(c=>`<option ${flt.format===c?'selected':''}>${esc(c)}</option>`).join('')}</select>
+   ${opts?.statut?`<select id="fstatut" aria-label="Statut"><option value="">Tous statuts</option>${STATUTS.map(s=>`<option value="${s.k}" ${flt.statut===s.k?'selected':''}>${s.l}</option>`).join('')}</select>`:''}
+   <label class="tg" for="fsom"><input type="checkbox" id="fsom" ${flt.sommeil?'checked':''}> Inclure les contenus en sommeil</label>
+   ${opts?.archives?`<label class="tg" for="farch"><input type="checkbox" id="farch" ${flt.archives?'checked':''}> Inclure abandonnés</label>`:''}
+   ${opts?.extra||''}
+  </div>`;
+}
+function bindFilters(v){
+  const on=(id,k,ev='change',val=e=>e.target.value)=>{const el=v.querySelector('#'+id);if(el)el.addEventListener(ev,e=>{flt[k]=val(e);ls.set('flt',flt);render();if(id==='fq'){const n=$('#fq');n.focus();n.setSelectionRange(n.value.length,n.value.length)}})};
+  on('fq','q','input');on('fresp','resp');on('fcanal','canal');on('fformat','format');on('fstatut','statut');
+  on('fsom','sommeil','change',e=>e.target.checked);on('farch','archives','change',e=>e.target.checked);
+}
+function applyFlt(arr,{useStatut}={}){
+  const q=flt.q.trim().toLowerCase();
+  return arr.filter(i=>(!q||(i.titre||'').toLowerCase().includes(q)||(i.description||'').toLowerCase().includes(q))
+    &&(!flt.resp||(flt.resp==='__none'?!i.responsable:i.responsable===flt.resp))
+    &&(!flt.canal||i.canal===flt.canal)&&(!flt.format||i.format===flt.format)
+    &&(!useStatut||!flt.statut||i.statut===flt.statut)
+    &&(flt.sommeil||!sommeil(i))&&(flt.archives||i.statut!=='abandonne'||(useStatut&&flt.statut==='abandonne')));
+}
+
+/* ----- Kanban ----- */
+function renderKanban(v){
+  const arr=applyFlt(items);
+  const cols=['idee','a_produire','en_production','a_relire','a_corriger','pret','publie'];
+  const limitPub=addDays(TODAY,-30);
+  v.innerHTML=`<div class="page-title"><div><h1>Kanban de production</h1><p>Glisse une carte d'une colonne à l'autre pour changer son statut. La colonne Publié montre les 30 derniers jours.</p></div></div>
+  ${filtersBar()}
+  <div class="board">${cols.map(c=>{
+    let a=arr.filter(i=>i.statut===c); if(c==='publie') a=a.filter(i=>(i.datePub||'')>=limitPub||(i.statutDepuis||'')>=limitPub);
+    a.sort((x,y)=>(x.datePub||'9').localeCompare(y.datePub||'9'));
+    return `<div class="col" data-col="${c}"><h3><span class="row" style="gap:6px"><span class="dot" style="background:${cvar(ST_COLOR[c])}"></span>${SL[c]}</span><span class="sub">${a.length}</span></h3>
+     ${a.map(i=>{const h=health(i);return `<div class="card ${i.bloque?'blocked':''}" draggable="true" data-id="${esc(i.id)}" data-open="${esc(i.id)}" tabindex="0" role="button">
+       <div class="t">${esc(i.titre||'(sans titre)')}</div>
+       <div class="m"><span class="dot" style="background:${canalColor(i.canal)}"></span>${esc(i.canal||'—')} · ${esc(i.format||'—')}</div>
+       <div class="m" style="justify-content:space-between"><span>${i.datePub?fd(i.datePub):'non daté'}</span><span class="av" title="${esc(nom(i.responsable))}">${esc(initials(i.responsable))}</span></div>
+       ${h?`<span class="chip ${h.c}" style="align-self:flex-start">${esc(h.t)}</span>`:''}</div>`}).join('')}</div>`}).join('')}</div>`;
+  bindFilters(v);
+  v.querySelectorAll('.card').forEach(c=>{
+    c.addEventListener('click',()=>openDrawer(c.dataset.open));
+    c.addEventListener('keydown',e=>{if(e.key==='Enter')openDrawer(c.dataset.open)});
+    c.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',c.dataset.id);e.dataTransfer.effectAllowed='move'});
+  });
+  v.querySelectorAll('.col').forEach(col=>{
+    col.addEventListener('dragover',e=>{e.preventDefault();col.classList.add('over')});
+    col.addEventListener('dragleave',()=>col.classList.remove('over'));
+    col.addEventListener('drop',e=>{e.preventDefault();col.classList.remove('over');const i=items.find(x=>x.id===e.dataTransfer.getData('text/plain'));
+      if(!i||i.statut===col.dataset.col)return;
+      if(col.dataset.col==='a_corriger'){openDrawer(i.id,{askFix:true});return}
+      setStatut(i,col.dataset.col)});
+  });
+}
+
+/* ----- Calendrier ----- */
+function renderCal(v){
+  if(!calMonth){const d=new Date();calMonth=new Date(d.getFullYear(),d.getMonth(),1)}
+  const showEch=ls.get('showEch',true);
+  const arr=applyFlt(items).filter(i=>i.statut!=='abandonne');
+  const y=calMonth.getFullYear(),m=calMonth.getMonth();
+  const first=new Date(y,m,1); const start=new Date(first); start.setDate(1-((first.getDay()+6)%7));
+  const days=[];for(let k=0;k<42;k++){const d=new Date(start);d.setDate(start.getDate()+k);days.push(d)}
+  const last=days[35].getMonth()!==m?35:42;
+  const byDay={};arr.forEach(i=>{if(i.datePub)(byDay[i.datePub]=byDay[i.datePub]||[]).push({i,t:'pub'});if(showEch&&i.echeance&&ACTIFS.includes(i.statut)&&i.statut!=='pret')(byDay[i.echeance]=byDay[i.echeance]||[]).push({i,t:'ech'})});
+  v.innerHTML=`<div class="cal-head"><div class="row"><button class="btn sm" id="pm" aria-label="Mois précédent">‹</button><h1 style="min-width:170px;text-align:center">${MOISL[m]} ${y}</h1><button class="btn sm" id="nm" aria-label="Mois suivant">›</button><button class="btn sm ghost" id="tm">Aujourd'hui</button></div>
+   <div class="legend">${CANAUX.map(c=>`<span><i class="dot" style="background:${canalColor(c)}"></i>${esc(c)}</span>`).join('')}<span><i class="dot" style="border:1px dashed var(--muted)"></i>échéance de prod.</span></div></div>
+  ${filtersBar({extra:`<label class="tg" for="fech"><input type="checkbox" id="fech" ${showEch?'checked':''}> Afficher les échéances de production</label>`})}
+  <div class="calwrap"><div class="cal">${['lun.','mar.','mer.','jeu.','ven.','sam.','dim.'].map(d=>`<div class="dh">${d}</div>`).join('')}
+  ${days.slice(0,last).map(d=>{const k=iso(d);const ev=(byDay[k]||[]).sort((a,b)=>a.t.localeCompare(b.t)).slice(0,6);const more=(byDay[k]||[]).length-ev.length;
+    return `<div class="day ${d.getMonth()!==m?'out':''} ${k===TODAY?'today':''}"><span class="dn">${d.getDate()}</span>
+     ${ev.map(({i,t})=>`<button class="ev ${t==='ech'?'ech':''} ${i.statut==='publie'?'done':''}" data-open="${esc(i.id)}" style="background:${canalColor(i.canal)}" title="${esc((t==='ech'?'Échéance de prod. : ':'')+i.titre+' · '+SL[i.statut])}">${t==='ech'?'⏱ ':''}${i.bloque?'⛔ ':''}${esc(i.titre)}</button>`).join('')}
+     ${more>0?`<span class="sub">+${more}</span>`:''}</div>`}).join('')}</div></div>`;
+  bindFilters(v);bindOpen(v);
+  $('#pm').onclick=()=>{calMonth=new Date(y,m-1,1);render()};$('#nm').onclick=()=>{calMonth=new Date(y,m+1,1);render()};$('#tm').onclick=()=>{calMonth=null;render()};
+  $('#fech').onchange=e=>{ls.set('showEch',e.target.checked);render()};
+}
+
+/* ----- Liste ----- */
+const COLS=[{k:'titre',l:'Titre'},{k:'datePub',l:'Publication'},{k:'echeance',l:'Échéance prod.'},{k:'statut',l:'Statut'},{k:'canal',l:'Canal'},{k:'format',l:'Format'},{k:'theme',l:'Thématique'},{k:'responsable',l:'Resp.'},{k:'alerte',l:'Alerte'}];
+function renderList(v){
+  const arr=applyFlt(items,{useStatut:true});
+  const val=(i,k)=>k==='alerte'?(health(i)?.t||''):k==='statut'?FLOW.indexOf(i.statut)+'' :k==='responsable'?nom(i.responsable):(i[k]||'');
+  arr.sort((a,b)=>{const x=val(a,sort.k),y=val(b,sort.k);if(!x&&y)return 1;if(x&&!y)return -1;return x.localeCompare(y,'fr')*sort.d});
+  v.innerHTML=`<div class="page-title"><div><h1>Tous les contenus</h1><p>${arr.length} contenu${arr.length>1?'s':''} affiché${arr.length>1?'s':''} sur ${items.length}.</p></div><button class="btn" id="exp">Exporter en CSV</button></div>
+  ${filtersBar({statut:true,archives:true})}
+  <div class="tablewrap"><table><thead><tr>${COLS.map(c=>`<th data-sort="${c.k}">${c.l}${sort.k===c.k?(sort.d>0?' ↑':' ↓'):''}</th>`).join('')}</tr></thead>
+  <tbody>${arr.map(i=>{const h=health(i);return `<tr class="click" data-open="${esc(i.id)}"><td style="max-width:340px"><b>${esc(i.titre)}</b>${sommeil(i)?' <span class="chip neutral">en sommeil</span>':''}</td><td>${fd(i.datePub)}</td><td>${fd(i.echeance)}</td>
+    <td><span class="row" style="gap:6px;flex-wrap:nowrap"><span class="dot" style="background:${cvar(ST_COLOR[i.statut])}"></span>${SL[i.statut]||i.statut}</span></td>
+    <td><span class="row" style="gap:6px;flex-wrap:nowrap"><span class="dot" style="background:${canalColor(i.canal)}"></span>${esc(i.canal||'—')}</span></td><td>${esc(i.format||'—')}</td><td>${esc(i.theme||'—')}</td><td>${esc(nom(i.responsable))}</td><td>${h?`<span class="chip ${h.c}">${esc(h.t)}</span>`:''}</td></tr>`}).join('')}</tbody></table></div>`;
+  bindFilters(v);bindOpen(v);
+  v.querySelectorAll('th[data-sort]').forEach(th=>th.onclick=()=>{const k=th.dataset.sort;sort=sort.k===k?{k,d:-sort.d}:{k,d:1};ls.set('sort',sort);render()});
+  $('#exp').onclick=()=>exportCsv(arr);
+}
+async function exportCsv(arr){
+  const head=['Titre','Date de publication','Échéance production','Statut','Format','Canal','Thématique','Objectif','Responsable','Relecteur','Bloqué','Motif','Description','SEO','CTA','Notification','Lien'];
+  const rows=arr.map(i=>[i.titre,i.datePub,i.echeance,SL[i.statut],i.format,i.canal,i.theme,i.objectif,nom(i.responsable),nom(i.relecteur),i.bloque?'oui':'',i.motif,i.description,i.seo,i.cta,i.notif,i.lien]);
+  const csv='﻿'+[head,...rows].map(r=>r.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');
+  try{const d=await window.claude?.use('downloads');if(!d){toast("Téléchargement indisponible ici");return}await d.save({filename:'planificateur-contenu-'+TODAY+'.csv',data:csv});}catch(e){if(e?.code!=='cancelled')toast('Export annulé')}
+}
+
+/* ----- Pilotage ----- */
+function renderDash(v){
+  const live=items.filter(i=>!sommeil(i));
+  const open=live.filter(i=>ACTIFS.includes(i.statut));
+  const lateAll=live.filter(i=>latePub(i)||lateProd(i));
+  const blocked=live.filter(i=>i.bloque&&isOpen(i));
+  const review=live.filter(i=>i.statut==='a_relire');
+  const maxWait=review.reduce((a,i)=>Math.max(a,waitAge(i)),0);
+  const per={'1m':1,'3m':3,'12m':12}[dashPeriod]||3;
+  const from=iso(new Date(new Date().getFullYear(),new Date().getMonth()-per+1,1));
+  const pubPer=items.filter(i=>i.statut==='publie'&&i.datePub>=from&&i.datePub<=TODAY);
+  const planned30=live.filter(i=>isOpen(i)&&i.statut!=='idee'&&i.datePub>=TODAY&&i.datePub<=addDays(TODAY,30));
+  // délais de relecture (historique)
+  const cycles=[];items.forEach(i=>{const h=i.historique||[];h.forEach((e,k)=>{if(e.s==='a_relire'&&h[k+1])cycles.push((Date.parse(h[k+1].at)-Date.parse(e.at))/864e5)})});
+  const avgRev=cycles.length?(cycles.reduce((a,b)=>a+b,0)/cycles.length):null;
+  // à l'heure
+  const pubWithHist=items.filter(i=>i.statut==='publie'&&(i.historique||[]).some(e=>e.s==='publie'&&e.by!=='migration')&&i.datePub);
+  const onTime=pubWithHist.filter(i=>{const e=[...i.historique].reverse().find(e=>e.s==='publie');return e.at.slice(0,10)<=i.datePub}).length;
+  const kpi=(n,l,s,c)=>`<div class="kpi ${c||''}"><small>${l}</small><b>${n}</b><small>${s||''}</small></div>`;
+  // pipeline
+  const pipe=['idee',...ACTIFS].map(s=>({s,n:live.filter(i=>i.statut===s).length}));
+  const pmax=Math.max(1,...pipe.map(p=>p.n));
+  // charge personne × statut
+  const team=cfg.equipe.filter(m=>m.actif!==false);
+  const loadRows=[...team.map(m=>({l:m.nom,k:m.k})),{l:'Sans responsable',k:''}].map(r=>({l:r.l,parts:ACTIFS.map(s=>({s,n:open.filter(i=>(i.responsable||'')===r.k&&i.statut===s).length}))})).filter(r=>r.parts.some(p=>p.n)||r.k!=='');
+  const lmax=Math.max(1,...loadRows.map(r=>r.parts.reduce((a,p)=>a+p.n,0)));
+  // rythme mensuel : 9 mois passés + 3 à venir
+  const months=[];for(let k=-8;k<=3;k++){const d=new Date(new Date().getFullYear(),new Date().getMonth()+k,1);months.push({y:d.getFullYear(),m:d.getMonth(),key:iso(d).slice(0,7),now:k===0})}
+  months.forEach(mo=>{const inM=items.filter(i=>(i.datePub||'').slice(0,7)===mo.key);mo.pub=inM.filter(i=>i.statut==='publie').length;mo.plan=inM.filter(i=>isOpen(i)&&!sommeil(i)&&i.statut!=='idee').length});
+  const mmax=Math.max(1,...months.map(x=>x.pub+x.plan));
+  const scope=items.filter(i=>i.datePub>=from&&i.statut!=='abandonne'&&!sommeil(i));
+  const dist=(key,vals)=>{const c={};scope.forEach(i=>{const v=i[key]||'Non renseigné';c[v]=(c[v]||0)+1});return Object.entries(c).sort((a,b)=>b[1]-a[1])};
+  const bars=(rows,color)=>{const mx=Math.max(1,...rows.map(r=>r[1]));return rows.length?rows.map(([l,n])=>`<div class="hbar"><span class="lbl" title="${esc(l)}">${esc(l)}</span><span class="trk"><span style="width:${n/mx*100}%;background:${color(l)}"></span></span><span class="v">${n}</span></div>`).join(''):'<div class="empty">Aucune donnée sur la période.</div>'};
+  const motifs={};blocked.forEach(i=>{const k=i.motif||'Non précisé';motifs[k]=(motifs[k]||0)+1});
+  const missTheme=scope.filter(i=>!i.theme).length, missResp=open.filter(i=>!i.responsable).length;
+  v.innerHTML=`<div class="page-title"><div><h1>Pilotage</h1><p>Où en est la production, ce qui bloque, qui porte quoi. Les contenus en sommeil (${items.filter(sommeil).length}) sont exclus tant qu'ils ne sont pas arbitrés.</p></div>
+   <label class="who" for="dp">Période <select id="dp"><option value="1m" ${per===1?'selected':''}>Ce mois</option><option value="3m" ${per===3?'selected':''}>3 derniers mois</option><option value="12m" ${per===12?'selected':''}>12 derniers mois</option></select></label></div>
+  <div class="kpis">
+   ${kpi(open.length,'En production','à produire → prêt')}
+   ${kpi(lateAll.length,'En retard','échéance ou date dépassée',lateAll.length?'bad':'ok')}
+   ${kpi(blocked.length,'Bloqués',Object.keys(motifs)[0]||'aucun motif',blocked.length?'bad':'ok')}
+   ${kpi(review.length,'Attendent un retour',review.length?'le plus ancien : '+maxWait+' j':'file vide',maxWait>cfg.slaRelecture?'bad':review.length?'warn':'ok')}
+   ${kpi(planned30.length,'Prévus à 30 jours','hors idées',planned30.length<4?'warn':'')}
+   ${kpi(pubPer.length,'Publiés',dashPeriod==='1m'?'ce mois':'sur la période')}
+   ${kpi(avgRev==null?'—':avgRev.toFixed(1)+' j','Délai moyen de relecture',avgRev==null?'se calcule dès les prochaines relectures':cycles.length+' relectures mesurées',avgRev!=null&&avgRev>cfg.slaRelecture?'warn':'')}
+   ${kpi(pubWithHist.length?Math.round(onTime/pubWithHist.length*100)+' %':'—','Publiés à la date prévue',pubWithHist.length?onTime+' sur '+pubWithHist.length:'mesuré à partir de maintenant')}
+  </div>
+  <div class="grid dash">
+   <section class="panel"><header><h2>Pipeline</h2><span class="sub">contenus par étape</span></header>
+    ${pipe.map(p=>`<div class="hbar"><span class="lbl">${SL[p.s]}</span><span class="trk"><span style="width:${p.n/pmax*100}%;background:${cvar(ST_COLOR[p.s])}"></span></span><span class="v">${p.n}</span></div>`).join('')}</section>
+   <section class="panel"><header><h2>Charge par personne</h2><span class="sub">contenus actifs par statut</span></header>
+    ${loadRows.map(r=>{const t=r.parts.reduce((a,p)=>a+p.n,0);return `<div class="hbar"><span class="lbl">${esc(r.l)}</span><span class="trk">${r.parts.filter(p=>p.n).map(p=>`<span title="${SL[p.s]} : ${p.n}" style="width:${p.n/lmax*100}%;background:${cvar(ST_COLOR[p.s])}"></span>`).join('')}</span><span class="v">${t}</span></div>`}).join('')}
+    <div class="legend" style="margin-top:8px">${ACTIFS.map(s=>`<span><i class="dot" style="background:${cvar(ST_COLOR[s])}"></i>${SL[s]}</span>`).join('')}</div></section>
+   <section class="panel" style="grid-column:1/-1"><header><h2>Rythme de publication</h2><span class="sub">par mois de publication · publié et prévu</span></header>
+    <div class="cols">${months.map(mo=>`<div class="c ${mo.now?'now':''}"><span class="n">${mo.pub+mo.plan||''}</span><div class="stack" style="height:${(mo.pub+mo.plan)/mmax*100}%"><span style="flex:${mo.pub};background:var(--brand)"></span><span style="flex:${mo.plan};background:var(--tangerine)"></span></div></div>`).join('')}</div>
+    <div class="cols-x">${months.map(mo=>`<span>${MOIS[mo.m]}${mo.m===0?' '+String(mo.y).slice(2):''}</span>`).join('')}</div>
+    <div class="legend" style="margin-top:8px"><span><i class="dot" style="background:var(--brand)"></i>Publié</span><span><i class="dot" style="background:var(--tangerine)"></i>Prévu, pas encore publié</span></div></section>
+   <section class="panel"><header><h2>Canaux</h2><span class="sub">sur la période</span></header>${bars(dist('canal'),l=>canalColor(l))}</section>
+   <section class="panel"><header><h2>Formats</h2><span class="sub">sur la période</span></header>${bars(dist('format'),()=>'var(--brand)')}</section>
+   <section class="panel"><header><h2>Thématiques</h2><span class="sub">sur la période</span></header>${bars(dist('theme'),l=>l==='Non renseigné'?'var(--line)':'var(--fern)')}</section>
+   <section class="panel"><header><h2>Ce qui bloque</h2><span class="sub">${blocked.length} contenu${blocked.length>1?'s':''}</span></header>
+    ${blocked.length?bars(Object.entries(motifs).sort((a,b)=>b[1]-a[1]),()=>'var(--bad)')+`<div class="items" style="margin-top:10px">${blocked.map(i=>itemRow(i)).join('')}</div>`:'<div class="empty">Aucun blocage déclaré.</div>'}</section>
+   <section class="panel"><header><h2>Qualité des fiches</h2><span class="sub">ce qui manque pour bien piloter</span></header>
+    <div class="items">
+     <div class="callout ${missResp?'warn':'ok'}"><span>Contenus actifs sans responsable</span><b>${missResp}</b></div>
+     <div class="callout ${missTheme?'warn':'ok'}"><span>Contenus sans thématique (période)</span><b>${missTheme}</b></div>
+     <div class="callout ${live.filter(i=>ACTIFS.includes(i.statut)&&!i.datePub).length?'warn':'ok'}"><span>Contenus actifs sans date</span><b>${live.filter(i=>ACTIFS.includes(i.statut)&&!i.datePub).length}</b></div>
+    </div></section>
+  </div>`;
+  bindOpen(v);
+  $('#dp').onchange=e=>{dashPeriod=e.target.value;ls.set('dashp',dashPeriod);render()};
+}
+
+/* ---------- tiroir d'édition ---------- */
+let openId=null, drawerOpts={};
+function openDrawer(id,opts){openId=id;drawerOpts=opts||{};drawDrawer()}
+function closeDrawer(){openId=null;$('#layer').innerHTML=''}
+function refreshDrawer(){ /* garde les saisies : ne redessine que le fil et les actions */
+  const i=items.find(x=>x.id===openId); if(!i){closeDrawer();return}
+  const t=$('#thread'); if(t) t.innerHTML=threadHtml(i);
+  const a=$('#actions'); if(a){a.innerHTML=actionsHtml(i);bindActions(i)}
+  const s=$('#drStatus'); if(s) s.innerHTML=statusHead(i);
+}
+function statusHead(i){const idx=FLOW.indexOf(i.statut==='a_corriger'?'a_relire':i.statut);
+  return `<div class="row" style="gap:6px"><span class="chip info">${SL[i.statut]}</span>${i.bloque?'<span class="chip bad">Bloqué</span>':''}${sommeil(i)?'<span class="chip neutral">en sommeil</span>':''}${(()=>{const h=health(i);return h&&!i.bloque?`<span class="chip ${h.c}">${esc(h.t)}</span>`:''})()}</div>
+  <div class="steps">${FLOW.map((s,k)=>`<i class="${k<=idx&&i.statut!=='abandonne'?'on':''}" title="${SL[s]}"></i>`).join('')}</div>`}
+function threadHtml(i){
+  const c=[...(i.commentaires||[])].reverse();
+  return c.length?c.map(x=>`<div class="msg ${x.by==='migration'?'sys':''}"><div class="h"><b>${x.by==='migration'?'Migration':esc(nom(x.by))}${x.type?' · '+esc(SL[x.type]||x.type):''}</b><span>${new Date(x.at).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})} ${new Date(x.at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</span></div><p>${esc(x.txt)}</p></div>`).join(''):'<div class="empty">Pas encore d\'échange sur ce contenu.</div>';
+}
+function actionsHtml(i){
+  const isRev=me&&i.relecteur===me, isResp=me&&i.responsable===me, b=[];
+  if(sommeil(i)) b.push(`<span class="sub" style="width:100%">Contenu en sommeil : choisis une nouvelle date et enregistre, ou :</span>`);
+  if(i.statut==='idee') b.push(btnS('a_produire','Planifier (à produire)','primary'));
+  if(i.statut==='a_produire') b.push(btnS('en_production','Démarrer la production','primary'));
+  if(['en_production','a_corriger','a_produire'].includes(i.statut)) b.push(`<button class="btn ${i.statut!=='a_produire'?'primary':''}" data-act="send">Envoyer en relecture à ${esc(nom(i.relecteur))}</button>`);
+  if(i.statut==='a_relire'){ b.push(`<button class="btn primary" data-act="ok">${isRev?'':'(relecteur) '}Valider</button>`); b.push(`<button class="btn" data-act="fix">Demander des corrections</button>`) }
+  if(i.statut==='pret') b.push(btnS('publie','Marquer publié','primary'));
+  if(sommeil(i)) b.push(btnS('publie','Il a été publié'));
+  if(isOpen(i)) b.push(`<button class="btn ${i.bloque?'':'danger'}" data-act="block">${i.bloque?'Débloquer':'Signaler un blocage'}</button>`);
+  if(isOpen(i)) b.push(btnS('abandonne','Abandonner','ghost danger'));
+  if(!isOpen(i)) b.push(btnS('a_produire','Rouvrir','ghost'));
+  return `<div class="flow">${b.join('')}</div>
+   <div id="actForm"></div>`;
+}
+const btnS=(s,l,c)=>`<button class="btn ${c||''}" data-st="${s}">${l}</button>`;
+function bindActions(i){
+  const box=$('#actions');
+  box.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>setStatut(i,b.dataset.st));
+  const form=(title,ph,btn,cb,extra='')=>{$('#actForm').innerHTML=`<div class="box ${btn.c}" style="margin-top:10px"><label class="sub" for="actTxt"><b>${title}</b></label>${extra}<div class="form" style="grid-template-columns:1fr;margin-top:6px"><textarea id="actTxt" placeholder="${ph}"></textarea></div><div class="row" style="margin-top:8px"><button class="btn primary" id="actGo">${btn.l}</button><button class="btn ghost" id="actNo">Annuler</button></div></div>`;
+    $('#actNo').onclick=()=>$('#actForm').innerHTML='';$('#actGo').onclick=()=>cb($('#actTxt').value.trim());$('#actTxt').focus()};
+  box.querySelector('[data-act="send"]')?.addEventListener('click',()=>form('Un mot pour le relecteur (facultatif)','Ex. : vérifier le ton de l\'accroche, visuel en V2…',{l:'Envoyer en relecture',c:'info'},txt=>setStatut(i,'a_relire',txt)));
+  box.querySelector('[data-act="ok"]')?.addEventListener('click',()=>form('Commentaire de validation (facultatif)','Ex. : parfait, programme-le pour mardi 9 h.',{l:'Valider',c:'info'},txt=>setStatut(i,'pret',txt)));
+  const fix=()=>form('Ton retour (obligatoire)','Ce qu\'il faut changer, le plus précisément possible.',{l:'Envoyer le retour',c:'warn'},txt=>{if(!txt){toast('Écris le retour avant de l\'envoyer');return}setStatut(i,'a_corriger',txt)});
+  box.querySelector('[data-act="fix"]')?.addEventListener('click',fix);
+  if(drawerOpts.askFix){drawerOpts.askFix=false;fix()}
+  box.querySelector('[data-act="block"]')?.addEventListener('click',()=>{
+    if(i.bloque){save(i.id,{bloque:false,commentaires:[...(i.commentaires||[]),{by:me||'',at:nowTs(),txt:'Débloqué'+(i.motif?' ('+i.motif+')':''),type:'debloque'}]}).then(ok=>ok&&toast('Débloqué'));return}
+    form('Qu\'est-ce qui bloque ?','Précise : qui, quoi, depuis quand…',{l:'Signaler le blocage',c:'bad'},txt=>{const m=$('#actMotif').value;save(i.id,{bloque:true,motif:m,motifDetail:txt,bloqueDepuis:nowTs(),commentaires:[...(i.commentaires||[]),{by:me||'',at:nowTs(),txt:m+(txt?' — '+txt:''),type:'bloque'}]}).then(ok=>ok&&toast('Blocage signalé'))},
+      `<div class="form" style="grid-template-columns:1fr;margin-top:6px"><select id="actMotif" aria-label="Motif">${MOTIFS.map(m=>`<option>${m}</option>`).join('')}</select></div>`);
+  });
+}
+function opt(list,v,empty='—'){return `<option value="">${empty}</option>`+list.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('')+(v&&!list.includes(v)?`<option selected>${esc(v)}</option>`:'')}
+function teamOpt(v){return `<option value="">—</option>`+cfg.equipe.filter(m=>m.actif!==false||m.k===v).map(m=>`<option value="${esc(m.k)}" ${m.k===v?'selected':''}>${esc(m.nom)}</option>`).join('')}
+function drawDrawer(){
+  const isNew=!openId; const i=isNew?{titre:'',datePub:'',echeance:'',format:'',canal:'',statut:'idee',responsable:me||'',relecteur:'bertrand',description:'',theme:'',objectif:'',seo:'',cta:'',notif:'',lien:'',serie:'',priorite:'normale'}:items.find(x=>x.id===openId);
+  if(!i){closeDrawer();return}
+  $('#layer').innerHTML=`<div class="scrim" id="scrim"></div><aside class="drawer" role="dialog" aria-modal="true" aria-label="${isNew?'Nouveau contenu':'Fiche contenu'}">
+   <div class="dr-head"><div style="min-width:0;flex:1"><div class="eyebrow">${isNew?'Nouveau contenu':'Fiche contenu'}</div>${isNew?'':`<div id="drStatus">${statusHead(i)}</div>`}</div><button class="btn ghost sm" id="drClose" aria-label="Fermer">Fermer</button></div>
+   <div class="dr-body">
+    ${!isNew&&i.bloque?`<div class="box bad"><b>Bloqué : ${esc(i.motif||'')}</b>${i.motifDetail?`<div>${esc(i.motifDetail)}</div>`:''}${i.bloqueDepuis?`<div class="sub">depuis ${ageDays(i.bloqueDepuis)} j</div>`:''}</div>`:''}
+    ${isNew?'':`<div id="actions">${actionsHtml(i)}</div>`}
+    <div class="form">
+     <label class="full" for="f_titre">Titre<input id="f_titre" value="${esc(i.titre)}" required></label>
+     <label for="f_datePub">Date de publication<input type="date" id="f_datePub" value="${esc(i.datePub)}"></label>
+     <label for="f_echeance">Prêt pour le <span class="hint">calculé selon le format, modifiable</span><input type="date" id="f_echeance" value="${esc(i.echeance)}"></label>
+     <label for="f_canal">Canal<select id="f_canal">${opt(CANAUX,i.canal)}</select></label>
+     <label for="f_format">Format<select id="f_format">${opt(FORMATS,i.format)}</select></label>
+     <label for="f_responsable">Responsable<select id="f_responsable">${teamOpt(i.responsable)}</select></label>
+     <label for="f_relecteur">Relecteur<select id="f_relecteur">${teamOpt(i.relecteur)}</select></label>
+     <label for="f_theme">Thématique<select id="f_theme">${opt(THEMES,i.theme)}</select></label>
+     <label for="f_objectif">Objectif<select id="f_objectif">${opt(OBJECTIFS,i.objectif)}</select></label>
+     ${isNew?`<label for="f_statut">Statut de départ<select id="f_statut">${['idee','a_produire','en_production'].map(s=>`<option value="${s}" ${s==='a_produire'?'selected':''}>${SL[s]}</option>`).join('')}</select></label>
+      <label for="f_rep">Répéter<select id="f_rep"><option value="">Une seule fois</option><option value="7">Chaque semaine</option><option value="14">Toutes les 2 semaines</option><option value="m">Chaque mois</option></select></label>
+      <label for="f_repN">Nombre d'occurrences <span class="hint">3 max conseillé</span><input type="number" id="f_repN" min="1" max="12" value="3"></label>`:''}
+     <label class="full" for="f_description">Description / brief<textarea id="f_description">${esc(i.description)}</textarea></label>
+     <label class="full" for="f_lien">Lien du contenu <span class="hint">Canva, SharePoint, vidéo…</span><input id="f_lien" value="${esc(i.lien)}" placeholder="https://"></label>
+     ${!isNew&&i.lien?`<div class="full"><a href="${esc(i.lien)}" target="_blank" rel="noopener">Ouvrir le contenu ↗</a></div>`:''}
+    </div>
+    <details class="more"><summary>Diffusion : CTA, SEO, notification appli</summary>
+     <div class="form" style="margin-top:8px">
+      <label class="full" for="f_cta">CTA<textarea id="f_cta" style="min-height:48px">${esc(i.cta)}</textarea></label>
+      <label class="full" for="f_seo">Mots-clés SEO/SEA<input id="f_seo" value="${esc(i.seo)}"></label>
+      <label class="full" for="f_notif">Notification push appli <span class="hint" id="nc">${(i.notif||'').length}/200</span><textarea id="f_notif" maxlength="200" style="min-height:48px">${esc(i.notif)}</textarea></label>
+      <label for="f_serie">Série<input id="f_serie" value="${esc(i.serie)}" placeholder="ex. Mood du mois"></label>
+      <label for="f_priorite">Priorité<select id="f_priorite">${['basse','normale','haute'].map(p=>`<option ${p===i.priorite?'selected':''}>${p}</option>`).join('')}</select></label>
+     </div></details>
+    ${isNew?'':`<section><div class="row" style="justify-content:space-between;margin-bottom:6px"><h3>Échanges et retours</h3></div>
+     <div class="form" style="grid-template-columns:1fr"><textarea id="newMsg" placeholder="Laisser un message à l'équipe sur ce contenu…" style="min-height:52px"></textarea></div>
+     <div class="row" style="margin:6px 0 10px"><button class="btn sm" id="sendMsg">Ajouter</button></div>
+     <div class="thread" id="thread">${threadHtml(i)}</div></section>`}
+   </div>
+   <div class="dr-foot">${isNew?'<span></span>':`<button class="btn ghost sm" id="dup">Dupliquer</button>`}<div class="row"><button class="btn ghost" id="drCancel">Fermer</button><button class="btn primary" id="drSave">${isNew?'Créer':'Enregistrer'}</button></div></div>
+  </aside>`;
+  const g=id=>$('#f_'+id);
+  let echTouched=!!i.echeance&&i.echeance!==autoEch(i.datePub,i.format);
+  function autoEch(d,f){return d?addDays(d,-leadFor(f)):''}
+  const recalc=()=>{if(!echTouched)g('echeance').value=autoEch(g('datePub').value,g('format').value)};
+  g('datePub').addEventListener('change',recalc);g('format').addEventListener('change',recalc);g('echeance').addEventListener('change',()=>echTouched=true);
+  g('notif').addEventListener('input',e=>$('#nc').textContent=e.target.value.length+'/200');
+  $('#scrim').onclick=closeDrawer;$('#drClose').onclick=closeDrawer;$('#drCancel').onclick=closeDrawer;
+  document.addEventListener('keydown',escClose);
+  if(!isNew) bindActions(i);
+  $('#sendMsg')?.addEventListener('click',()=>{const t=$('#newMsg').value.trim();if(!t)return;save(i.id,{commentaires:[...(i.commentaires||[]),{by:me||'',at:nowTs(),txt:t}]}).then(ok=>{if(ok){$('#newMsg').value='';toast('Message ajouté')}})});
+  $('#dup')?.addEventListener('click',async()=>{const {id,historique,commentaires,statutDepuis,creeLe,majLe,...rest}=i;const nid=await createItem(Object.assign({},rest,{titre:i.titre+' (copie)',statut:'idee',triage:false,bloque:false,datePub:'',echeance:''}));if(nid){toast('Copie créée');openDrawer(nid)}});
+  $('#drSave').onclick=async()=>{
+    const fields=['titre','datePub','echeance','canal','format','responsable','relecteur','theme','objectif','description','lien','cta','seo','notif','serie','priorite'];
+    const data={};fields.forEach(f=>data[f]=(g(f).value||'').trim());
+    if(!data.titre){toast('Donne un titre au contenu');g('titre').focus();return}
+    if(isNew){
+      data.statut=g('statut').value; const rep=g('rep').value, n=Math.min(12,Math.max(1,+g('repN').value||1));
+      if(!rep||!data.datePub){const id=await createItem(data);if(id){toast('Contenu créé');closeDrawer()}return}
+      if(!data.serie) data.serie=data.titre;
+      let made=0;for(let k=0;k<n;k++){const d=rep==='m'?(()=>{const x=parse(data.datePub);x.setMonth(x.getMonth()+k);return iso(x)})():addDays(data.datePub,k*+rep);
+        if(await createItem(Object.assign({},data,{datePub:d,echeance:addDays(d,-leadFor(data.format)),titre:data.titre+(n>1?' — '+fd(d):'')})))made++}
+      toast(made+' contenus créés');closeDrawer();return}
+    if(i.triage&&data.datePub&&data.datePub>=TODAY) data.triage=false;
+    const ok=await save(i.id,data); if(ok){toast('Enregistré');closeDrawer()}
+  };
+  setTimeout(()=>(isNew?g('titre'):$('#drClose')).focus(),30);
+}
+function escClose(e){if(e.key==='Escape'&&$('#layer').innerHTML){closeDrawer();document.removeEventListener('keydown',escClose)}}
+
+/* ---------- réglages ---------- */
+function openSettings(){
+  $('#layer').innerHTML=`<div class="scrim" id="scrim"></div><div class="modal" role="dialog" aria-modal="true" aria-label="Réglages"><div class="panel">
+   <header><h2>Réglages de l'équipe</h2><button class="btn ghost sm" id="sClose">Fermer</button></header>
+   <div class="form">
+    ${cfg.equipe.map((m,k)=>`<label for="sn${k}">Nom<input id="sn${k}" value="${esc(m.nom)}"></label><label for="sr${k}">Rôle<input id="sr${k}" value="${esc(m.role||'')}"></label><label class="full" for="sa${k}" style="flex-direction:row;gap:6px;align-items:center;margin-top:-4px"><input type="checkbox" id="sa${k}" style="width:auto" ${m.actif!==false?'checked':''}> ${esc(m.nom)} est dans l'équipe actuelle</label>`).join('')}
+    <label for="sNew">Ajouter une personne<input id="sNew" placeholder="Prénom"></label><span></span>
+    <label for="sSla">Délai de relecture visé (jours)<input type="number" id="sSla" min="1" max="10" value="${cfg.slaRelecture}"></label>
+    <label for="sFreq">Point d'équipe tous les (jours)<input type="number" id="sFreq" min="1" max="30" value="${cfg.frequencePoint}"></label>
+    <div class="full eyebrow" style="margin-top:6px">Délai de production par format (jours avant publication)</div>
+    ${FORMATS.map((f,k)=>`<label for="sd${k}">${esc(f)}<input type="number" id="sd${k}" min="0" max="60" value="${cfg.delais[f]??5}"></label>`).join('')}
+   </div>
+   <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn primary" id="sSave">Enregistrer</button></div></div></div>`;
+  const close=()=>$('#layer').innerHTML='';$('#scrim').onclick=close;$('#sClose').onclick=close;
+  $('#sSave').onclick=async()=>{
+    const equipe=cfg.equipe.map((m,k)=>({...m,nom:$('#sn'+k).value.trim()||m.nom,role:$('#sr'+k).value.trim(),actif:$('#sa'+k).checked}));
+    const nn=$('#sNew').value.trim();if(nn){const k=nn.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');if(k&&!equipe.some(m=>m.k===k))equipe.push({k,nom:nn,role:'',actif:true})}
+    const delais={};FORMATS.forEach((f,k)=>delais[f]=Math.max(0,+$('#sd'+k).value||0));
+    await saveCfg({equipe,delais,slaRelecture:Math.max(1,+$('#sSla').value||2),frequencePoint:Math.max(1,+$('#sFreq').value||7)});
+    fillWho();close();render();toast('Réglages enregistrés')};
+}
+
+/* ---------- import en lot ---------- */
+const norm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9&]+/g,' ').trim();
+const HEAD_MAP=[['titre',['titre','title','sujet','intitule','nom','contenu']],['datePub',['date de publication','date publication','date pub','publication','date','jour']],
+ ['echeance',['echeance','echeance production','pret pour','pret pour le','deadline']],['format',['format','type','type de contenu']],['canal',['canal','reseau','plateforme','support','canal de publication']],
+ ['description',['description','brief','texte','notes','commentaire']],['theme',['thematique','thematiques','theme','themes','categorie']],['objectif',['objectif','objectifs']],
+ ['responsable',['responsable','redacteur','redactrice','qui','auteur','assigne a']],['relecteur',['relecteur','relectrice','validateur']],['statut',['statut','etat','avancement']],
+ ['lien',['lien','url','lien du contenu','lien canva']],['cta',['cta','appel a l action']],['seo',['seo','seo sea','mots cles','mots-cles']],['notif',['notification','notif','push']],['serie',['serie']]];
+function mapHeader(h){const n=norm(h);for(const [k,al] of HEAD_MAP) if(al.includes(n)) return k;for(const [k,al] of HEAD_MAP) if(al.some(a=>a.length>3&&n.startsWith(a))) return k;return null}
+const ALIAS={canal:{'amicial et moi':'Amicial & Moi','amicial & moi':'Amicial & Moi','appli':'Amicial & Moi','application':'Amicial & Moi','app':'Amicial & Moi','insta':'Instagram','ig':'Instagram','fb':'Facebook','linkedin':'Linkedin','li':'Linkedin','site':'Site internet','site web':'Site internet','blog':'Site internet','tiktok':'TikTok'},
+ format:{'video':'Vidéo','reel':'Reel','reels':'Reel','carrousel':'Carrousel','carousel':'Carrousel','quiz':'Quizz','quizz':'Quizz','guide':'Guide/Livre blanc','livre blanc':'Guide/Livre blanc','infographie':'Infographie','story':'Story','stories':'Story'}};
+function matchList(v,list,kind){if(!v)return {v:''};const n=norm(v);const a=ALIAS[kind]?.[n];if(a)return {v:a};const f=list.find(x=>norm(x)===n)||list.find(x=>norm(x).startsWith(n)||n.startsWith(norm(x)));return f?{v:f}:{v:String(v).trim(),warn:`${kind} inconnu`}}
+const ST_ALIAS={'idee':'idee','a produire':'a_produire','a rediger':'a_produire','a faire':'a_produire','todo':'a_produire','en cours':'en_production','en production':'en_production','en relecture':'a_relire','a relire':'a_relire','relecture':'a_relire','a corriger':'a_corriger','pret':'pret','programme':'pret','valide':'pret','publie':'publie','abandonne':'abandonne'};
+function parseDate(v){
+  if(v==null||v==='')return {v:''};
+  if(v instanceof Date&&!isNaN(v))return {v:iso(v)};
+  const s=String(v).trim();let m;
+  if(m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))return {v:`${m[1]}-${pad(+m[2])}-${pad(+m[3])}`};
+  if(m=s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})$/)){const y=m[3].length===2?2000+ +m[3]:+m[3];const d=new Date(y,+m[2]-1,+m[1]);if(d.getMonth()===+m[2]-1)return {v:iso(d)}}
+  if(/^\d{5}(\.\d+)?$/.test(s)){const d=new Date(Date.UTC(1899,11,30)+Math.floor(+s)*864e5);return {v:d.toISOString().slice(0,10)}}
+  const MO={janv:1,janvier:1,fevr:2,fevrier:2,mars:3,avr:4,avril:4,mai:5,juin:6,juil:7,juillet:7,aout:8,sept:9,septembre:9,oct:10,octobre:10,nov:11,novembre:11,dec:12,decembre:12};
+  if(m=norm(s).match(/(\d{1,2}) ([a-z]+) ?(\d{4})?/)){const mo=MO[m[2]];if(mo){const y=m[3]?+m[3]:new Date().getFullYear();return {v:iso(new Date(y,mo-1,+m[1]))}}}
+  return {v:'',warn:'date illisible : '+s};
+}
+function parseDelimited(text){
+  const lines=text.replace(/\r/g,'').split('\n').filter(l=>l.trim()!=='');if(!lines.length)return [];
+  const first=lines[0];const cand=['\t',';',','];const delim=cand.map(d=>[d,first.split(d).length]).sort((a,b)=>b[1]-a[1])[0];
+  if(delim[1]<2) return lines.map(l=>[l.trim()]);
+  const D=delim[0];const rows=[];let row=[],cell='',q=false;const t=text.replace(/\r/g,'');
+  for(let k=0;k<t.length;k++){const c=t[k];
+    if(q){if(c==='"'){if(t[k+1]==='"'){cell+='"';k++}else q=false}else cell+=c}
+    else if(c==='"'&&cell==='')q=true; else if(c===D){row.push(cell);cell=''} else if(c==='\n'){row.push(cell);rows.push(row);row=[];cell=''} else cell+=c}
+  if(cell!==''||row.length){row.push(cell);rows.push(row)}
+  return rows.filter(r=>r.some(c=>String(c).trim()!==''));
+}
+function loadXlsxLib(){return new Promise((res,rej)=>{if(window.XLSX)return res(window.XLSX);const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>res(window.XLSX);s.onerror=()=>rej(new Error('lecture Excel indisponible'));document.head.appendChild(s)})}
+let impRows=[];
+function buildRows(matrix,defaults){
+  if(!matrix.length) return [];
+  const hdr=matrix[0].map(mapHeader); const hasHeader=hdr.includes('titre');
+  const cols=hasHeader?hdr:['titre',...matrix[0].slice(1).map(()=>null)];
+  const body=hasHeader?matrix.slice(1):matrix;
+  const existing=new Set(items.map(i=>norm(i.titre)+'|'+(i.datePub||'')));
+  return body.map((r,idx)=>{
+    const raw={};cols.forEach((k,c)=>{if(k&&r[c]!=null&&String(r[c]).trim()!=='')raw[k]=r[c]});
+    const warns=[];const d={};
+    d.titre=String(raw.titre??'').trim();if(!d.titre)warns.push('titre manquant');
+    const dp=parseDate(raw.datePub);d.datePub=dp.v;if(dp.warn)warns.push(dp.warn);
+    const fm=matchList(raw.format,FORMATS,'format');d.format=fm.v;if(fm.warn)warns.push(fm.warn);
+    const cn=matchList(raw.canal,CANAUX,'canal');d.canal=cn.v;if(cn.warn)warns.push(cn.warn);
+    d.theme=matchList(raw.theme,THEMES,'thème').v; d.objectif=matchList(raw.objectif,OBJECTIFS,'objectif').v;
+    const ec=parseDate(raw.echeance);d.echeance=ec.v||(d.datePub?addDays(d.datePub,-leadFor(d.format)):'');
+    const who=v=>{if(!v)return null;const n=norm(v);const m=cfg.equipe.find(x=>norm(x.nom)===n||x.k===n||n.startsWith(norm(x.nom)));return m?m.k:undefined};
+    const rp=who(raw.responsable);if(rp===undefined)warns.push('responsable inconnu : '+raw.responsable);d.responsable=rp||defaults.responsable;
+    const rl=who(raw.relecteur);d.relecteur=rl||defaults.relecteur;
+    const st=raw.statut?ST_ALIAS[norm(raw.statut)]:null;if(raw.statut&&!st)warns.push('statut inconnu : '+raw.statut);d.statut=st||defaults.statut;
+    if(d.statut!=='idee'&&!d.datePub&&!['publie','abandonne'].includes(d.statut)){d.statut='idee';warns.push('sans date : classé en Idée')}
+    ['description','lien','cta','seo','notif','serie'].forEach(k=>d[k]=String(raw[k]??'').trim());
+    const dup=existing.has(norm(d.titre)+'|'+d.datePub);if(dup)warns.push('déjà dans le planning');
+    return {n:idx+1,d,warns,ok:!!d.titre&&!dup};
+  }).filter(r=>r.d.titre||r.warns.length>1);
+}
+function openImport(){
+  const defs={statut:'a_produire',responsable:me||'',relecteur:'bertrand'};
+  $('#layer').innerHTML=`<div class="scrim" id="scrim"></div><div class="modal" role="dialog" aria-modal="true" aria-label="Importer des contenus"><div class="panel wide">
+   <header><h2>Importer des contenus en lot</h2><button class="btn ghost sm" id="iClose">Fermer</button></header>
+   <p class="sub" style="margin-top:0">Colle un tableau copié depuis Excel, ou choisis un fichier CSV ou Excel. La première ligne peut contenir les noms de colonnes (Titre, Date de publication, Format, Canal, Responsable, Statut, Description, Lien…). Une simple liste de titres, une ligne par contenu, fonctionne aussi.</p>
+   <div class="drop" id="iDrop">
+     <div class="form" style="grid-template-columns:1fr;width:100%"><label for="iPaste">Coller ici<textarea id="iPaste" placeholder="Titre&#9;Date de publication&#9;Format&#9;Canal&#10;Portrait d'aide-soignante&#9;12/11/2026&#9;Reel&#9;Instagram"></textarea></label></div>
+     <div class="row" style="justify-content:center"><label class="btn sm" for="iFile">Choisir un fichier…</label><input type="file" id="iFile" accept=".csv,.txt,.tsv,.xlsx,.xls" hidden><button class="btn sm ghost" id="iTpl">Télécharger le modèle</button></div>
+   </div>
+   <div class="form" style="grid-template-columns:repeat(3,1fr);margin-top:12px">
+     <label for="iSt">Statut par défaut<select id="iSt">${['idee','a_produire','en_production'].map(s=>`<option value="${s}" ${s===defs.statut?'selected':''}>${SL[s]}</option>`).join('')}</select></label>
+     <label for="iResp">Responsable par défaut<select id="iResp">${teamOpt(defs.responsable)}</select></label>
+     <label for="iRel">Relecteur par défaut<select id="iRel">${teamOpt(defs.relecteur)}</select></label>
+   </div>
+   <div id="iPrev" style="margin-top:12px"></div>
+  </div></div>`;
+  const close=()=>{$('#layer').innerHTML=''};$('#scrim').onclick=close;$('#iClose').onclick=close;
+  let matrix=[];
+  const getDefs=()=>({statut:$('#iSt').value,responsable:$('#iResp').value,relecteur:$('#iRel').value});
+  const refresh=()=>{impRows=buildRows(matrix,getDefs());drawPreview()};
+  $('#iPaste').addEventListener('input',e=>{matrix=parseDelimited(e.target.value);refresh()});
+  ['iSt','iResp','iRel'].forEach(id=>$('#'+id).addEventListener('change',refresh));
+  const readFile=async f=>{
+    try{
+      if(/\.xlsx?$/i.test(f.name)){const X=await loadXlsxLib();const wb=X.read(await f.arrayBuffer(),{type:'array',cellDates:true});const ws=wb.Sheets[wb.SheetNames[0]];matrix=X.utils.sheet_to_json(ws,{header:1,raw:true,defval:''})}
+      else{let txt=await f.text();matrix=parseDelimited(txt)}
+      $('#iPaste').value='';refresh();toast(f.name+' lu');
+    }catch(e){toast('Lecture impossible : '+(e.message||e))}
+  };
+  $('#iFile').addEventListener('change',e=>{const f=e.target.files[0];if(f)readFile(f)});
+  const dz=$('#iDrop');dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over')});dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
+  dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');const f=e.dataTransfer.files[0];if(f)readFile(f)});
+  $('#iTpl').onclick=async()=>{
+    const csv='﻿'+['Titre;Date de publication;Format;Canal;Thématique;Objectif;Responsable;Statut;Description;Lien',
+      "Exemple : portrait d'une aide-soignante;12/11/2026;Reel;Instagram;Témoignage;Inspiration;Lola;À produire;Tournage prévu à l'agence d'Avignon;"].join('\r\n');
+    try{const d=await window.claude?.use('downloads');if(!d){toast('Téléchargement indisponible ici');return}await d.save({filename:'modele-import-contenus.csv',data:csv})}catch(e){}
+  };
+  function drawPreview(){
+    const box=$('#iPrev');
+    if(!impRows.length){box.innerHTML='';return}
+    const nOk=impRows.filter(r=>r.ok).length;
+    box.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:8px"><span><b>${impRows.length}</b> ligne${impRows.length>1?'s':''} lue${impRows.length>1?'s':''} · <b id="iCount">${nOk}</b> à importer</span><span class="sub">Décoche les lignes à ignorer. Les alertes n'empêchent pas l'import.</span></div>
+    <div class="imp-table"><table><thead><tr><th></th><th>Titre</th><th>Publication</th><th>Format</th><th>Canal</th><th>Resp.</th><th>Statut</th><th>Alertes</th></tr></thead><tbody>
+    ${impRows.map((r,k)=>`<tr><td><input type="checkbox" id="ir${k}" data-k="${k}" ${r.ok?'checked':''} ${r.d.titre?'':'disabled'} aria-label="Importer la ligne ${r.n}"></td><td><b>${esc(r.d.titre||'—')}</b></td><td>${r.d.datePub?fd(r.d.datePub):'—'}</td><td>${esc(r.d.format||'—')}</td><td>${esc(r.d.canal||'—')}</td><td>${esc(nom(r.d.responsable))}</td><td>${SL[r.d.statut]}</td><td>${r.warns.map(w=>`<span class="chip ${/déjà|manquant/.test(w)?'bad':'warn'}">${esc(w)}</span>`).join(' ')}</td></tr>`).join('')}
+    </tbody></table></div>
+    <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn primary" id="iGo">Importer ${nOk} contenu${nOk>1?'s':''}</button></div>`;
+    box.querySelectorAll('input[data-k]').forEach(c=>c.onchange=()=>{impRows[+c.dataset.k].ok=c.checked;const n=impRows.filter(r=>r.ok).length;$('#iCount').textContent=n;$('#iGo').textContent=`Importer ${n} contenu${n>1?'s':''}`});
+    $('#iGo').onclick=async()=>{
+      const todo=impRows.filter(r=>r.ok&&r.d.titre);if(!todo.length)return;
+      const b=$('#iGo');b.disabled=true;let done=0;
+      for(const r of todo){b.textContent=`Import en cours… ${done}/${todo.length}`;if(await createItem(Object.assign({},r.d,{triage:false})))done++}
+      close();toast(done+' contenu'+(done>1?'s':'')+' importé'+(done>1?'s':''));
+    };
+  }
+}
+$('#btnImport').addEventListener('click',openImport);
+
+boot();
+})();
+</script>
